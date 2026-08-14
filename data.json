@@ -1,0 +1,652 @@
+{
+  "event": {
+    "name": "WINE LINE 55",
+    "date": "2026-09-26",
+    "bars": [
+      "Ruby Wine",
+      "Horsie's",
+      "Bar Part Time"
+    ]
+  },
+  "lanes": [
+    {
+      "id": "jacket",
+      "name": "Jacket",
+      "subtitle": "Purchasable hero item · back print only",
+      "leadTimeDays": 15,
+      "bufferDays": 10,
+      "decideBy": "2026-08-29",
+      "activePlan": "a",
+      "plans": [
+        {
+          "id": "a",
+          "label": "Chore coat · AS 5522",
+          "note": "Screen-printed back only. Patches run separately.",
+          "leadTimeDays": 15
+        },
+        {
+          "id": "b",
+          "label": "Windbreaker",
+          "note": "Lighter blank, same back print.",
+          "leadTimeDays": 14
+        },
+        {
+          "id": "c",
+          "label": "T-shirt · LA Apparel",
+          "note": "Last resort. Cheapest blank, same back print.",
+          "leadTimeDays": 10
+        }
+      ],
+      "cards": [
+        {
+          "id": "j1",
+          "title": "Art final — back screen print",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "j3",
+          "title": "Blanks sourced — colour, size curve, qty",
+          "status": "doing",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "AS Colour",
+          "note": "AS Colour 5522, $51.75/unit at 50+, Army or Black, XS–3XL, ships same day from stock. Still open: colour, size curve, total qty. Last year 100 totes went in minutes — size for that."
+        },
+        {
+          "id": "j4",
+          "title": "Screen printer confirmed",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "j6",
+          "title": "Blanks routing — we ship to the printer, or they supply on their own wholesale account",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Printer-supplied is one less leg to manage and usually one less week. Ask every printer whether they hold or can order AS Colour, and what it does to the unit price."
+        },
+        {
+          "id": "j7",
+          "title": "Strike-off / sample approved",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "j8",
+          "title": "Bulk order placed + deposit paid",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "j9",
+          "title": "In production",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "j10",
+          "title": "Received & counted",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "j11",
+          "title": "QC + priced + split across three bars",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "patches",
+      "name": "Patches",
+      "subtitle": "Run separately · apply as you please",
+      "leadTimeDays": 21,
+      "bufferDays": 7,
+      "decideBy": "2026-09-02",
+      "activePlan": "a",
+      "plans": [
+        {
+          "id": "a",
+          "label": "Custom set (3–4)",
+          "note": "Full set, one per bar + a line badge",
+          "leadTimeDays": 21
+        },
+        {
+          "id": "b",
+          "label": "Single patch",
+          "note": "One design only, cheaper and faster",
+          "leadTimeDays": 18
+        },
+        {
+          "id": "c",
+          "label": "Cut",
+          "note": "Drop patches, jacket ships plain",
+          "leadTimeDays": 0
+        }
+      ],
+      "cards": [
+        {
+          "id": "p1",
+          "title": "Art final — patch set",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "p2",
+          "title": "Type decided — woven vs embroidered, iron-on vs sew-on",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Iron-on is friendlier for 'decorate your own'. Woven holds fine detail better than embroidered."
+        },
+        {
+          "id": "p3",
+          "title": "Vendor confirmed",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "p4",
+          "title": "Proof approved",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "p5",
+          "title": "Order placed",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "p6",
+          "title": "Received",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "p7",
+          "title": "Distributed to the bars",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Independent of the jacket delivery now — these no longer have to beat the jackets to the bars."
+        }
+      ]
+    },
+    {
+      "id": "glass",
+      "name": "Glassware",
+      "subtitle": "Raffle prize · via Bar Part Time's supplier",
+      "leadTimeDays": 21,
+      "bufferDays": 10,
+      "decideBy": "2026-09-05",
+      "activePlan": "a",
+      "plans": [
+        {
+          "id": "a",
+          "label": "Screen-printed glass",
+          "note": "BPT's existing supplier, their house glass",
+          "leadTimeDays": 21
+        },
+        {
+          "id": "b",
+          "label": "Alternate glass vendor",
+          "note": "If BPT's supplier can't make the window",
+          "leadTimeDays": 24
+        },
+        {
+          "id": "c",
+          "label": "Swap the prize",
+          "note": "Fall back to a tote or a jacket as the raffle item",
+          "leadTimeDays": 10
+        }
+      ],
+      "cards": [
+        {
+          "id": "g1",
+          "title": "Art final — 1 color, glass-safe",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Glass printing is usually single-color and hates fine detail / thin strokes."
+        },
+        {
+          "id": "g2",
+          "title": "Confirm with Bar Part Time + intro to supplier",
+          "status": "todo",
+          "plans": [
+            "a"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "g3",
+          "title": "Glass style + qty locked",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Check the minimum order — glass minimums are often high."
+        },
+        {
+          "id": "g4",
+          "title": "Sample / proof approved",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "g5",
+          "title": "Order placed",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "g6",
+          "title": "Received (fragile — inspect on arrival)",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "g7",
+          "title": "Staged for raffle + prize bundle assembled",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Prize = glass + jacket + wine + goodies?"
+        }
+      ]
+    },
+    {
+      "id": "tickets",
+      "name": "Raffle tickets",
+      "subtitle": "In-house · vintage Muni pass",
+      "leadTimeDays": 10,
+      "bufferDays": 5,
+      "decideBy": "2026-09-10",
+      "activePlan": "a",
+      "plans": [
+        {
+          "id": "a",
+          "label": "Risograph",
+          "note": "Studio time booked, trimmed by hand",
+          "leadTimeDays": 10
+        },
+        {
+          "id": "b",
+          "label": "Digital print",
+          "note": "If riso time can't be booked in the window",
+          "leadTimeDays": 6
+        },
+        {
+          "id": "c",
+          "label": "Stamp on cardstock",
+          "note": "Emergency: pre-cut stock + rubber stamp",
+          "leadTimeDays": 3
+        }
+      ],
+      "cards": [
+        {
+          "id": "t1",
+          "title": "Crawl-validation mechanic decided (3 bars now)",
+          "status": "blocked",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Stamp? Punch? Sticker per bar? Three bars instead of two changes the ticket layout — this blocks the design. Decide first."
+        },
+        {
+          "id": "t2",
+          "title": "Design — vintage Muni pass",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Riso = spot colors, so design in separations from the start."
+        },
+        {
+          "id": "t3",
+          "title": "Paper spec'd + ordered",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "t4",
+          "title": "Riso studio time booked",
+          "status": "todo",
+          "plans": [
+            "a"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Book this early — studio calendars fill, and this is the one date you can't negotiate later."
+        },
+        {
+          "id": "t5",
+          "title": "Printed",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": ""
+        },
+        {
+          "id": "t6",
+          "title": "Trimmed",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Budget real hours here. Hand-trimming a few hundred tickets is a whole evening."
+        },
+        {
+          "id": "t7",
+          "title": "Distributed to all three bars",
+          "status": "todo",
+          "plans": [
+            "a",
+            "b",
+            "c"
+          ],
+          "owner": "",
+          "due": "",
+          "vendor": "",
+          "note": "Plus whatever the bars need to validate — stamps, punches, stickers."
+        }
+      ]
+    }
+  ],
+  "strips": [
+    {
+      "id": "ops",
+      "name": "Event ops / Muni",
+      "cards": [
+        {
+          "id": "o1",
+          "title": "Event date locked with Muni",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "o2",
+          "title": "Muni sign-off / co-promo",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "o3",
+          "title": "Bus + route logistics",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "o4",
+          "title": "Bar schedules — Ruby, Horsie's, BPT",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "o5",
+          "title": "Staffing per bar",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "o6",
+          "title": "Day-of run of show",
+          "status": "todo",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "comms",
+      "name": "Comms & launch",
+      "cards": [
+        {
+          "id": "c1",
+          "title": "Announcement art",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "c2",
+          "title": "Muni co-promo approval",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "c3",
+          "title": "Bar posts scheduled",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "c4",
+          "title": "In-bar signage",
+          "status": "todo",
+          "note": ""
+        },
+        {
+          "id": "c5",
+          "title": "Price point + how we take money",
+          "status": "todo",
+          "note": "Last year sold out in minutes. Decide the line, the limit, and the POS."
+        },
+        {
+          "id": "c6",
+          "title": "Raffle rules copy",
+          "status": "todo",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "vendors": [
+    {
+      "id": "asc",
+      "name": "AS Colour",
+      "role": "Chore coat blanks — style 5522, 8.8oz cotton drill",
+      "lane": "Jacket",
+      "contact": "ascolour.com/mens-chore-jacket-5522",
+      "quote": "$51.75",
+      "minQty": "none",
+      "leadTime": "same-day ship",
+      "status": "confirmed",
+      "note": "$69 at 1–9 / $55.20 at 10–49 / $51.75 at 50+. Army or Black only, XS–3XL. Unlined, spec'd for screen print + embroidery. In-stock orders before 2pm ship same day — the blank is NOT the bottleneck, the decorators are."
+    },
+    {
+      "id": "laa",
+      "name": "Los Angeles Apparel",
+      "role": "T-shirt blanks — Plan C fallback",
+      "lane": "Jacket",
+      "contact": "losangelesapparel.net",
+      "quote": "",
+      "minQty": "",
+      "leadTime": "",
+      "status": "confirmed",
+      "note": "Fallback only. 1801 / 1801GD 6.5oz heavyweight, USA-made. Price, minimum and lead time still unfilled — everything here but the name is a placeholder."
+    }
+  ]
+}

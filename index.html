@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>55</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.92em' font-size='92'%3E%F0%9F%8D%B7%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  /* Muni red, straight off the worm logo SVG */
+  --muni:#cf2645; --muni-lift:#f0546e; --muni-dim:#3d1119;
+  --bg:#0b0b0c; --panel:#161618; --lift:#1e1e21; --sunk:#111113;
+  --ink:#ededee; --muted:#8b8b92; --faint:#5c5c63;
+  --line:#252528; --line2:#33333a;
+  --amber:#d8a13c; --green:#5fae7e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:14px/1.5 ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--sunk);
+  border:1px solid var(--line2);border-radius:6px;padding:7px 9px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--muni);outline-offset:0;border-color:var(--muni)}
+::placeholder{color:var(--faint)}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;
+  font-size:11px;letter-spacing:.02em;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.pill.num{font-family:ui-monospace,Menlo,monospace;font-size:10.5px}
+.pill.on{background:var(--ink);color:#0b0b0c;border-color:var(--ink);font-weight:600}
+.pill.on.alt{background:var(--muni);color:#fff;border-color:var(--muni)}
+.pill.warn{color:var(--amber);border-color:#4a3a1c}
+.pill.bad{color:var(--muni-lift);border-color:var(--muni-dim);background:#1a0e11}
+.pill.good{color:var(--green);border-color:#223a2b}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:30;background:rgba(11,11,12,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:17px 26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:15px;color:var(--ink)}
+.brand em{font-style:normal;color:var(--muni-lift)}
+.cd{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:11px}
+.cd b{display:inline-block;background:#fff;color:#0b0b0c;font-size:25px;font-weight:700;
+  line-height:1;letter-spacing:-.03em;padding:7px 11px 6px;border-radius:7px}
+.cd.late b{background:var(--muni);color:#fff}
+.spacer{flex:1}
+.tabs{display:flex;gap:6px}
+.tabs .pill{font-size:12.5px;padding:5px 13px}
+.savestate{font-size:10.5px;color:var(--faint);font-family:ui-monospace,Menlo,monospace;min-width:96px;text-align:right}
+.savestate.err{color:var(--muni-lift)}
+
+/* ---------- attention ---------- */
+.attn{padding:11px 22px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#17090c,transparent 70%);
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.attn h2{margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muni-lift);white-space:nowrap}
+.attn button{border:1px solid var(--muni-dim);background:#140c0e;border-radius:99px;padding:4px 12px;
+  font-size:12px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.attn button:hover{border-color:var(--muni)}
+.attn button i{font-style:normal;color:var(--muni-lift);font-family:ui-monospace,Menlo,monospace;font-size:10.5px}
+
+main{padding:22px}
+
+/* ---------- board ---------- */
+.board{display:grid;grid-template-columns:repeat(4,minmax(272px,1fr));gap:16px;align-items:start}
+@media(max-width:1200px){.board{grid-template-columns:repeat(2,minmax(272px,1fr))}}
+@media(max-width:660px){.board{grid-template-columns:1fr}}
+
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 16px 14px}
+.lane.late{border-color:var(--muni-dim)}
+.lane-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:11px}
+.lane-headtext{min-width:0}
+.lane-head h2{margin:0;font-size:16.5px;font-weight:650;letter-spacing:-.01em}
+.lane-sub{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.lane-icon{flex:none;color:#fff}
+/* Height-matched, but capped so the wide ticket doesn't outweigh the rest. */
+.lane-icon svg{height:44px;width:auto;max-width:58px;display:block;fill:currentColor}
+.lane-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.metaline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.plans{display:flex;gap:5px;margin-bottom:12px}
+.plans .pill{flex:1;justify-content:center;padding:5px 4px;font-size:10.5px;cursor:pointer}
+.plans .pill:hover{border-color:var(--muted)}
+
+/* next box */
+.next{background:var(--lift);border:1px solid var(--line2);border-radius:9px;padding:9px 12px 10px;margin-bottom:14px}
+.next.blocked{border-color:var(--muni-dim);background:#150d0f}
+.next.complete{border-color:#223a2b;background:#101610}
+.next .lab{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.next.blocked .lab{color:var(--muni-lift)}
+.next.complete .lab{color:var(--green)}
+.next .ttl{font-size:13.5px;font-weight:600;line-height:1.35}
+
+/* chain list */
+.chain{display:flex;flex-direction:column}
+.row{display:flex;gap:10px;align-items:stretch;padding:5px 0}
+.row .rule{width:2px;border-radius:2px;background:var(--line2);flex:none;align-self:stretch;
+  min-height:15px;cursor:pointer;padding:0}
+.row .rule:hover{background:var(--muted)}
+.row.st-doing .rule{background:var(--amber)}
+.row.st-done  .rule{background:var(--green)}
+.row.st-blocked .rule{background:var(--muni)}
+.row .body{flex:1;min-width:0;padding-top:0}
+.row .t{font-size:12.5px;line-height:1.4;cursor:pointer}
+.row.st-done .t{text-decoration:line-through;text-decoration-thickness:1px;color:var(--muted)}
+.row.st-blocked .t{color:var(--muni-lift)}
+.row .meta{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--faint);margin-top:2px;
+  display:flex;gap:8px;flex-wrap:wrap}
+.row.na .t{text-decoration:line-through;color:var(--faint)}
+.row.na .rule{background:var(--line)}
+.addstep{font-size:11.5px;color:var(--faint);padding:0 0 0 12px}
+.addstep:hover{color:var(--ink)}
+
+/* ---------- strips ---------- */
+.strips{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.strips{grid-template-columns:1fr}}
+.strip{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px}
+.strip h3{margin:0 0 9px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);
+  display:flex;gap:9px;align-items:center}
+.strip h3 b{color:var(--muted);font-weight:400;font-family:ui-monospace,Menlo,monospace;letter-spacing:0}
+.strip .chain{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+@media(max-width:560px){.strip .chain{grid-template-columns:1fr}}
+
+/* ---------- vendors ---------- */
+.vend{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:940px}
+th{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);text-align:left;
+  padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--sunk);position:sticky;top:0}
+td{border-bottom:1px solid var(--line);padding:0;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td input,td select{border:0;border-radius:0;background:transparent;width:100%;padding:9px 12px;font-size:12.5px}
+td input:focus,td select:focus{background:var(--lift);outline:none;box-shadow:inset 0 0 0 1px var(--muni)}
+td.num input{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+tr td:first-child{box-shadow:inset 2px 0 0 var(--line2)}
+tr.s-contacted td:first-child{box-shadow:inset 2px 0 0 var(--faint)}
+tr.s-quoted    td:first-child{box-shadow:inset 2px 0 0 var(--amber)}
+tr.s-confirmed td:first-child,tr.s-ordered td:first-child,tr.s-paid td:first-child{box-shadow:inset 2px 0 0 var(--green)}
+tr.s-out       td:first-child{box-shadow:inset 2px 0 0 var(--muni)}
+.empty{padding:34px 26px;color:var(--muted);font-size:13px;max-width:640px;line-height:1.7}
+.empty b{color:var(--ink)}
+.addbtn{border:1px solid var(--line2);border-radius:99px;padding:7px 16px;font-size:12.5px;margin-top:14px;color:var(--muted)}
+.addbtn:hover{border-color:var(--muted);color:var(--ink)}
+
+/* ---------- editor ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:390px;max-width:93vw;background:var(--panel);
+  border-left:1px solid var(--line2);z-index:40;padding:22px;overflow:auto;
+  box-shadow:-24px 0 60px rgba(0,0,0,.6);display:none}
+.drawer.open{display:block}
+.drawer .lab{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.drawer .lanename{font-size:15px;font-weight:600;margin:2px 0 18px}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%}
+.f textarea{min-height:92px;resize:vertical;line-height:1.55}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:5px}
+.seg button{flex:1;border:1px solid var(--line2);border-radius:99px;padding:6px;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#0b0b0c;border-color:var(--ink);font-weight:600}
+.seg button[aria-pressed="true"][data-st="blocked"]{background:var(--muni);color:#fff;border-color:var(--muni)}
+.drawer-foot{display:flex;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
+.drawer-foot button{border:1px solid var(--line2);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.drawer-foot button:hover{border-color:var(--muted);color:var(--ink)}
+.drawer-foot .del{color:var(--muni-lift);border-color:var(--muni-dim);margin-left:auto}
+.hint{font-size:11px;color:var(--faint);line-height:1.55;margin-top:7px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><em>55</em> Wine Line 2026</div>
+  <div class="cd" id="countdown"></div>
+  <div class="spacer"></div>
+  <div class="tabs">
+    <button class="pill on" data-view="board">Board</button>
+    <button class="pill" data-view="vendors">Vendors</button>
+  </div>
+  <div class="savestate" id="savestate">—</div>
+</header>
+
+<div class="attn" id="attn" hidden></div>
+
+<main>
+  <div id="view-board">
+    <div class="board" id="board"></div>
+    <div class="strips" id="strips"></div>
+  </div>
+  <div id="view-vendors" hidden>
+    <div class="vend" id="vend"></div>
+    <button class="addbtn" id="addvendor">+ Add vendor</button>
+  </div>
+</main>
+
+<div class="drawer" id="drawer"></div>
+
+<script>
+"use strict";
+
+const STATUSES = ["todo","doing","done","blocked"];
+const LS_KEY = "wineline55";
+
+/* @shared-start — build.py lifts this block verbatim into the static site */
+/* Noun Project marks, attribution stripped and each viewBox cropped to its own
+   artwork so they sit at matching optical weight at a shared height. */
+const ICONS = {
+  jacket:{ vb:"3 0 94 100", rule:"nonzero", d:[
+    "m37.5 6.25-21.875 6.25-12.5 18.75v62.5h15.625v-57.812c0-0.86328 0.69922-1.5625 1.5625-1.5625s1.5625 0.69922 1.5625 1.5625v64.062h26.562v-100h-10.938zm1.5625 68.75c0.86328 0 1.5625 0.69922 1.5625 1.5625v2.6172c0 6.5859-4.1953 12.406-10.445 14.488-0.16406 0.054687-0.33203 0.082031-0.49219 0.082031-0.65625 0-1.2656-0.41406-1.4844-1.0703-0.27344-0.82031 0.16797-1.7031 0.98828-1.9766 4.9688-1.6562 8.3047-6.2891 8.3047-11.523v-2.6172c0-0.86328 0.69922-1.5625 1.5625-1.5625z",
+    "m84.375 12.5-21.875-6.25v-6.25h-10.938v100h26.562v-64.062c0-0.86328 0.69922-1.5625 1.5625-1.5625s1.5625 0.69922 1.5625 1.5625v57.812h15.625v-62.5zm-20.312 9.375c2.5898 0 4.6875 2.0977 4.6875 4.6875s-2.0977 4.6875-4.6875 4.6875-4.6875-2.0977-4.6875-4.6875 2.0977-4.6875 4.6875-4.6875zm7.7305 70.805c-0.21875 0.65625-0.82812 1.0703-1.4805 1.0703-0.16406 0-0.32812-0.027344-0.49219-0.082031-6.2461-2.082-10.445-7.9062-10.445-14.488v-2.6172c0-0.86328 0.69922-1.5625 1.5625-1.5625s1.5625 0.69922 1.5625 1.5625v2.6172c0 5.2383 3.3398 9.8672 8.3047 11.523 0.81641 0.27344 1.2617 1.1562 0.98828 1.9766z"]},
+  patch:{ vb:"0 0 24 24", rule:"evenodd", d:[
+    "M20.75,6l-0,12c-0,1.519 -1.231,2.75 -2.75,2.75l-12,-0c-1.519,-0 -2.75,-1.231 -2.75,-2.75l0,-12c0,-1.519 1.231,-2.75 2.75,-2.75l12,0c1.519,0 2.75,1.231 2.75,2.75Zm-1.5,-0c-0,-0.69 -0.56,-1.25 -1.25,-1.25l-12,0c-0.69,0 -1.25,0.56 -1.25,1.25l0,12c0,0.69 0.56,1.25 1.25,1.25l12,-0c0.69,-0 1.25,-0.56 1.25,-1.25l-0,-12Z",
+    "M7.25,2c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l0,-4Z",
+    "M2,16.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M7.25,18c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l0,-4Z",
+    "M18,16.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M11.25,2c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l0,-4Z",
+    "M2,12.75c-0.414,-0 -0.75,-0.336 -0.75,-0.75c0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,-0 0.75,0.336 0.75,0.75c0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M11.25,18c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l-0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l-0,-4Z",
+    "M18,12.75c-0.414,-0 -0.75,-0.336 -0.75,-0.75c0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,-0 0.75,0.336 0.75,0.75c0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M15.25,2c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l-0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l-0,-4Z",
+    "M2,8.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M15.25,18c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l-0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l-0,-4Z",
+    "M18,8.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z"]},
+  wine:{ vb:"19 2 62 96", rule:"nonzero", d:[
+    "M73.25,55.39a30.74,30.74,0,0,0,7.22-24.52L76.84,5.43a4,4,0,0,0-4-3.43h-44A4,4,0,0,0,25,5.16L19.91,28.77A30.7,30.7,0,0,0,45,65.54a3.73,3.73,0,0,0-.09.46V90h-12a4,4,0,0,0,0,8h32a4,4,0,0,0,0-8h-12V66s0-.1,0-.15A30.74,30.74,0,0,0,73.25,55.39ZM69.41,10l2.87,20.1a4,4,0,0,0-1.19.32l-4.54,2.27A11.9,11.9,0,0,1,52,29.5a19.89,19.89,0,0,0-22.78-6L32.11,10ZM50,58A22.77,22.77,0,0,1,27.32,33.25l3.89-1.94A11.9,11.9,0,0,1,45.76,34.5a19.92,19.92,0,0,0,15.55,7.42,19.67,19.67,0,0,0,8.81-2.07l2.38-1.19A22.72,22.72,0,0,1,50,58Z"]},
+  ticket:{ vb:"10 28 80 44", rule:"nonzero", max:52, d:[
+    "M10,28l0,11c6.0751,0 11,4.925 11,11c0,6.0752 -4.9249,11 -11,11l0,11l53,0l0,-44l-53,0zm57,0l0,44l23,0l0,-11c-6.0751,0 -11,-4.9248 -11,-11c0,-6.075 4.9249,-11 11,-11l0,-11l-23,0z"]},
+};
+const LANE_ICON = {jacket:"jacket", patches:"patch", glass:"wine", tickets:"ticket"};
+
+function iconSvg(laneId){
+  const ic = ICONS[LANE_ICON[laneId]];
+  if(!ic) return "";
+  return '<div class="lane-icon"><svg viewBox="' + ic.vb + '" fill-rule="' + ic.rule +
+    (ic.max ? '" style="max-width:' + ic.max + 'px' : "") +
+    '" xmlns="http://www.w3.org/2000/svg">' +
+    ic.d.map(p => '<path d="' + p + '"/>').join("") + '</svg></div>';
+}
+/* @shared-end */
+let DB = null, view = "board", sel = null, saveTimer = null;
+
+/* ---------- dates ---------- */
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+function parseISO(s){
+  const m = s ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim()) : null;
+  return m ? new Date(+m[1], +m[2]-1, +m[3]) : null;
+}
+const daysBetween = (a,b) => Math.round((b - a) / 86400000);
+function addDays(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function fmt(d){ return d ? d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) : "—"; }
+
+/* ---------- load / save ---------- */
+async function load(){
+  try{
+    const res = await fetch("data.json?t=" + Date.now(), {cache:"no-store"});
+    if(!res.ok) throw new Error(res.status);
+    DB = await res.json();
+  }catch(err){
+    const local = localStorage.getItem(LS_KEY);
+    if(local){ DB = JSON.parse(local); }
+    else{
+      document.querySelector("main").innerHTML =
+        '<div class="empty"><b>Can\'t read data.json.</b><br><br>' +
+        'Open the board through the local server so it can save your edits:<br><br>' +
+        '<code class="mono">python3 server.py</code><br><br>' +
+        'then use the localhost URL it prints, not the file itself.</div>';
+      throw err;
+    }
+  }
+}
+
+function save(){
+  localStorage.setItem(LS_KEY, JSON.stringify(DB));
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const el = document.getElementById("savestate");
+    try{
+      const res = await fetch("data.json", {
+        method:"PUT", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify(DB, null, 2)
+      });
+      if(!res.ok) throw new Error(res.status);
+      el.className = "savestate";
+      el.textContent = "saved " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    }catch(e){
+      el.className = "savestate err";
+      el.textContent = "not saving — run server.py";
+    }
+  }, 350);
+}
+
+/* ---------- lane math ---------- */
+const applicable = (lane, card) =>
+  !card.plans || !card.plans.length || card.plans.includes(lane.activePlan);
+
+function laneStats(lane){
+  const eventDate = parseISO(DB.event.date);
+  const cards = lane.cards.filter(c => applicable(lane, c));
+  const done = cards.filter(c => c.status === "done").length;
+  // A fallback plan usually buys time, so lead time is per-plan when it's set.
+  const plan = lane.plans.find(p => p.id === lane.activePlan);
+  const lead = (plan && plan.leadTimeDays != null) ? plan.leadTimeDays : lane.leadTimeDays;
+  const dropDead = eventDate ? addDays(eventDate, -((lead|0) + (lane.bufferDays|0))) : null;
+  const slack = dropDead ? daysBetween(today(), dropDead) : null;
+  const complete = cards.length > 0 && done === cards.length;
+  const next = cards.find(c => c.status !== "done") || null;
+  let health = "ok";
+  if(complete) health = "done";
+  else if(slack !== null && slack < 0) health = "late";
+  else if(slack !== null && slack <= 7) health = "tight";
+  return {cards, done, dropDead, slack, complete, next, health, isFallback: lane.activePlan !== lane.plans[0].id};
+}
+
+/* Opacity ramp: the next thing you have to do is at full strength and
+   everything behind it recedes, so a lane reads at a glance. */
+function rowOpacity(card, rank){
+  if(card.status === "blocked") return 1;
+  if(card.status === "done") return .3;
+  return Math.max(.34, 1 - rank * .135);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const ev = parseISO(DB.event.date);
+  const left = ev ? daysBetween(today(), ev) : null;
+  const cd = document.getElementById("countdown");
+  cd.className = "cd" + (left !== null && left < 0 ? " late" : "");
+  // Date is locked; it lives in data.json, not in the UI.
+  cd.innerHTML = left === null ? ""
+    : "<b>" + left + "</b><span>days out · " +
+      ev.toLocaleDateString(undefined,{weekday:"short",month:"long",day:"numeric"}) + "</span>";
+
+  renderAttn(); renderBoard(); renderStrips(); renderVendors();
+
+  document.getElementById("view-board").hidden = view !== "board";
+  document.getElementById("view-vendors").hidden = view !== "vendors";
+  document.querySelectorAll(".tabs .pill").forEach(t =>
+    t.className = "pill" + (t.dataset.view === view ? " on" : ""));
+}
+
+function renderAttn(){
+  const items = [];
+  DB.lanes.forEach(lane => {
+    const st = laneStats(lane);
+    lane.cards.forEach(c => {
+      if(c.status === "blocked" && applicable(lane, c))
+        items.push({lane, card:c, label:lane.name + " — " + c.title, tag:"blocked"});
+    });
+    const dd = parseISO(lane.decideBy);
+    if(dd && !st.complete){
+      const d = daysBetween(today(), dd);
+      if(d <= 7) items.push({lane, label:lane.name + " plan call", tag:d + "d"});
+    }
+    if(st.health === "late" && !st.complete)
+      items.push({lane, label:lane.name + " past order-by", tag:st.slack + "d"});
+  });
+
+  const el = document.getElementById("attn");
+  el.hidden = !items.length;
+  if(!items.length) return;
+  el.innerHTML = "<h2>Needs a decision</h2>";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.innerHTML = esc(it.label) + ' <i>' + esc(it.tag) + '</i>';
+    b.onclick = () => it.card ? openEditor(it.lane, it.card)
+      : document.querySelector('[data-lane="' + it.lane.id + '"]').scrollIntoView({behavior:"smooth",block:"center"});
+    el.appendChild(b);
+  });
+}
+
+function renderBoard(){
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  DB.lanes.forEach(lane => {
+    const st = laneStats(lane);
+    const dd = parseISO(lane.decideBy);
+    const decideIn = dd ? daysBetween(today(), dd) : null;
+    const slackCls = st.slack === null ? "" : st.slack < 0 ? " bad" : st.slack <= 7 ? " warn" : "";
+
+    const el = document.createElement("section");
+    el.className = "lane" + (st.health === "late" ? " late" : "");
+    el.dataset.lane = lane.id;
+
+    el.innerHTML =
+      '<div class="lane-head"><div class="lane-headtext"><h2>' + esc(lane.name) + '</h2>' +
+        '<div class="lane-sub">' + esc(lane.subtitle || "") + '</div></div>' +
+        iconSvg(lane.id) + '</div>' +
+      '<div class="metaline">' +
+        '<span class="pill num' + slackCls + '">order by ' + fmt(st.dropDead) +
+          (st.slack === null ? "" : " · " + st.slack + "d") + '</span>' +
+        (dd ? '<span class="pill num' + (decideIn < 0 ? " bad" : decideIn <= 7 ? " warn" : "") +
+          '">decide ' + fmt(dd) + '</span>' : "") +
+      '</div>' +
+      '<div class="plans"></div>' +
+      nextBox(st) +
+      '<div class="chain"></div>' +
+      '<div class="lane-foot"><button class="addstep">+ step</button>' +
+        '<span class="pill num' + (st.complete ? " good" : "") + '">' +
+        st.done + "/" + st.cards.length + '</span></div>';
+
+    const plans = el.querySelector(".plans");
+    lane.plans.forEach(p => {
+      const lead = p.leadTimeDays != null ? p.leadTimeDays : lane.leadTimeDays;
+      const on = p.id === lane.activePlan;
+      const b = document.createElement("button");
+      // Neutral on the primary plan, Muni red once we've dropped to a fallback.
+      b.className = "pill" + (on ? (p.id === lane.plans[0].id ? " on" : " on alt") : "");
+      b.textContent = p.label;
+      b.title = (p.note || "") + (lead != null ? "\n≈" + lead + " day lead time" : "");
+      b.onclick = () => { lane.activePlan = p.id; save(); render(); };
+      plans.appendChild(b);
+    });
+
+    const chain = el.querySelector(".chain");
+    let rank = 0;
+    lane.cards.forEach(c => {
+      const na = !applicable(lane, c);
+      const r = rowEl(lane, c, na ? .22 : rowOpacity(c, rank), na);
+      if(!na && c.status !== "done") rank++;
+      chain.appendChild(r);
+    });
+    el.querySelector(".addstep").onclick = () => {
+      const card = {id:uid(), title:"New step", status:"todo", plans:[lane.activePlan], owner:"", due:"", vendor:"", note:""};
+      lane.cards.push(card); save(); render(); openEditor(lane, card);
+    };
+    board.appendChild(el);
+  });
+}
+
+function nextBox(st){
+  if(st.complete) return '<div class="next complete"><div class="lab">Complete</div>' +
+    '<div class="ttl">Nothing left in this lane.</div></div>';
+  if(!st.next) return "";
+  const blocked = st.next.status === "blocked";
+  return '<div class="next' + (blocked ? " blocked" : "") + '">' +
+    '<div class="lab">' + (blocked ? "Blocked" : "Next") + '</div>' +
+    '<div class="ttl">' + esc(st.next.title) + '</div></div>';
+}
+
+function rowEl(lane, c, opacity, na){
+  const el = document.createElement("div");
+  el.className = "row st-" + c.status + (na ? " na" : "");
+  el.style.opacity = opacity;
+  const meta = [];
+  if(c.owner) meta.push(esc(c.owner));
+  if(c.vendor) meta.push(esc(c.vendor));
+  if(c.due){ const d = parseISO(c.due); if(d) meta.push(fmt(d)); }
+  el.innerHTML = '<button class="rule" title="click to change status"></button>' +
+    '<div class="body"><div class="t">' + esc(c.title) + '</div>' +
+    (meta.length ? '<div class="meta">' + meta.join(" · ") + '</div>' : "") + '</div>';
+  if(c.note) el.title = c.note;
+  el.querySelector(".rule").onclick = e => {
+    e.stopPropagation();
+    c.status = STATUSES[(STATUSES.indexOf(c.status) + 1) % STATUSES.length];
+    save(); render();
+  };
+  el.querySelector(".body").onclick = () => openEditor(lane, c);
+  return el;
+}
+
+function renderStrips(){
+  const box = document.getElementById("strips");
+  box.innerHTML = "";
+  (DB.strips || []).forEach(strip => {
+    const el = document.createElement("div");
+    el.className = "strip";
+    const doneN = strip.cards.filter(c => c.status === "done").length;
+    el.innerHTML = "<h3>" + esc(strip.name) + " <b>" + doneN + "/" + strip.cards.length + "</b></h3>";
+    const chain = document.createElement("div");
+    chain.className = "chain";
+    let rank = 0;
+    strip.cards.forEach(c => {
+      const el2 = document.createElement("div");
+      el2.className = "row st-" + c.status;
+      el2.style.opacity = rowOpacity(c, rank);
+      if(c.status !== "done") rank++;
+      el2.innerHTML = '<button class="rule"></button><div class="body"><div class="t">' + esc(c.title) + '</div></div>';
+      el2.title = c.note || "";
+      const cycle = () => {
+        c.status = STATUSES[(STATUSES.indexOf(c.status) + 1) % STATUSES.length];
+        save(); render();
+      };
+      el2.querySelector(".rule").onclick = cycle;
+      el2.querySelector(".body").onclick = cycle;
+      chain.appendChild(el2);
+    });
+    el.appendChild(chain);
+    box.appendChild(el);
+  });
+}
+
+const VCOLS = [
+  ["name","Vendor",""], ["role","Does what",""], ["lane","Lane","sel-lane"],
+  ["contact","Contact",""], ["quote","Unit price","num"], ["minQty","Min qty","num"],
+  ["leadTime","Lead time","num"], ["status","Status","sel-status"], ["note","Notes",""]
+];
+const VSTATUS = ["","contacted","quoted","confirmed","ordered","paid","out"];
+
+function renderVendors(){
+  const box = document.getElementById("vend");
+  if(!DB.vendors.length){
+    box.innerHTML = '<div class="empty"><b>No vendors yet.</b><br><br>' +
+      'One row per shop. The two columns that matter most are <b>lead time</b> and <b>min qty</b> — ' +
+      'lead time is what sets each lane\'s order-by date, and minimums are what kill small runs.<br><br>' +
+      'Lane steps reference a vendor by name, so spell it the same way in both places.</div>';
+    return;
+  }
+  const t = document.createElement("table");
+  t.innerHTML = "<thead><tr>" + VCOLS.map(c => "<th>" + c[1] + "</th>").join("") + "<th></th></tr></thead>";
+  const tb = document.createElement("tbody");
+  DB.vendors.forEach((v, idx) => {
+    const tr = document.createElement("tr");
+    tr.className = "s-" + (v.status || "");
+    VCOLS.forEach(([key,, kind]) => {
+      const td = document.createElement("td");
+      if(kind === "num") td.className = "num";
+      let f;
+      if(kind === "sel-lane" || kind === "sel-status"){
+        f = document.createElement("select");
+        const opts = kind === "sel-lane"
+          ? [""].concat(DB.lanes.map(l => l.name)).concat(["multiple"]) : VSTATUS;
+        opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o || "—"; f.appendChild(op); });
+      }else{
+        f = document.createElement("input");
+        if(kind === "num") f.placeholder = "—";
+      }
+      f.value = v[key] || "";
+      f.oninput = () => { v[key] = f.value; save(); if(kind === "sel-status") tr.className = "s-" + f.value; };
+      td.appendChild(f); tr.appendChild(td);
+    });
+    const td = document.createElement("td");
+    const del = document.createElement("button");
+    del.textContent = "✕"; del.style.cssText = "padding:9px 12px;color:var(--faint)";
+    del.onclick = () => { if(confirm("Remove " + (v.name || "this vendor") + "?")){ DB.vendors.splice(idx,1); save(); render(); } };
+    td.appendChild(del); tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  box.innerHTML = ""; box.appendChild(t);
+}
+
+/* ---------- editor ---------- */
+function openEditor(lane, card){
+  sel = {lane, card};
+  const d = document.getElementById("drawer");
+  const i = lane.cards.indexOf(card);
+  d.className = "drawer open";
+  d.innerHTML =
+    '<div class="lab">Step ' + (i+1) + ' of ' + lane.cards.length + '</div>' +
+    '<div class="lanename">' + esc(lane.name) + '</div>' +
+    '<div class="f"><label>Step</label><input id="e-title"></div>' +
+    '<div class="f"><label>Status</label><div class="seg">' +
+      STATUSES.map(s => '<button data-st="' + s + '" aria-pressed="' + (card.status === s) + '">' + s + '</button>').join("") +
+    '</div></div>' +
+    '<div class="row2"><div class="f"><label>Owner</label><input id="e-owner"></div>' +
+      '<div class="f"><label>Due</label><input id="e-due" type="date"></div></div>' +
+    '<div class="f"><label>Vendor</label><input id="e-vendor" list="vlist">' +
+      '<datalist id="vlist">' + DB.vendors.map(v => '<option value="' + esc(v.name || "") + '">').join("") + '</datalist></div>' +
+    '<div class="f"><label>Applies to plans</label><div class="seg">' +
+      lane.plans.map(p => '<button data-pl="' + p.id + '" aria-pressed="' +
+        (!card.plans || !card.plans.length || card.plans.includes(p.id)) + '">' + esc(p.label) + '</button>').join("") +
+    '</div><div class="hint">Untick a plan and this step greys out when that plan is active — how the fallback swap clears vendor-specific work without deleting it.</div></div>' +
+    '<div class="f"><label>Notes</label><textarea id="e-note"></textarea></div>' +
+    '<div class="drawer-foot"><button id="e-up">↑</button><button id="e-down">↓</button>' +
+      '<button id="e-close">Close</button><button class="del" id="e-del">Delete</button></div>';
+
+  const bind = (id, key) => {
+    const f = d.querySelector(id);
+    f.value = card[key] || "";
+    f.oninput = () => { card[key] = f.value; save(); renderBoard(); };
+  };
+  ["#e-title|title","#e-owner|owner","#e-due|due","#e-vendor|vendor","#e-note|note"]
+    .forEach(s => bind(s.split("|")[0], s.split("|")[1]));
+
+  d.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
+    card.status = b.dataset.st; save(); render(); openEditor(lane, card);
+  });
+  d.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
+    let p = (card.plans && card.plans.length) ? card.plans.slice() : lane.plans.map(x => x.id);
+    p = p.includes(b.dataset.pl) ? p.filter(x => x !== b.dataset.pl) : p.concat([b.dataset.pl]);
+    card.plans = p; save(); render(); openEditor(lane, card);
+  });
+  const move = n => {
+    const j = i + n;
+    if(j < 0 || j >= lane.cards.length) return;
+    lane.cards.splice(j, 0, lane.cards.splice(i, 1)[0]);
+    save(); render(); openEditor(lane, card);
+  };
+  d.querySelector("#e-up").onclick = () => move(-1);
+  d.querySelector("#e-down").onclick = () => move(1);
+  d.querySelector("#e-close").onclick = closeEditor;
+  d.querySelector("#e-del").onclick = () => {
+    if(!confirm("Delete “" + card.title + "”?")) return;
+    lane.cards.splice(i, 1); closeEditor(); save(); render();
+  };
+}
+function closeEditor(){
+  sel = null;
+  document.getElementById("drawer").className = "drawer";
+}
+
+/* ---------- misc ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+document.querySelectorAll(".tabs .pill").forEach(t => t.onclick = () => { view = t.dataset.view; render(); });
+document.getElementById("addvendor").onclick = () => {
+  DB.vendors.push({id:uid(), name:"", role:"", lane:"", contact:"", quote:"", minQty:"", leadTime:"", status:"contacted", note:""});
+  save(); render();
+  const rows = document.querySelectorAll("#vend tbody tr");
+  if(rows.length) rows[rows.length-1].querySelector("input").focus();
+};
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeEditor(); });
+document.addEventListener("click", e => {
+  if(sel && !e.target.closest(".drawer") && !e.target.closest(".row") && !e.target.closest(".attn")) closeEditor();
+});
+
+load().then(render).catch(() => {});
+</script>
+</body>
+</html>

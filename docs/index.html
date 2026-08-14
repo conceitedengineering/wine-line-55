@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>55</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.92em' font-size='92'%3E%F0%9F%8D%B7%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  /* Muni red, straight off the worm logo SVG */
+  --muni:#cf2645; --muni-lift:#f0546e; --muni-dim:#3d1119;
+  --bg:#0b0b0c; --panel:#161618; --lift:#1e1e21; --sunk:#111113;
+  --ink:#ededee; --muted:#8b8b92; --faint:#5c5c63;
+  --line:#252528; --line2:#33333a;
+  --amber:#d8a13c; --green:#5fae7e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:14px/1.5 ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--sunk);
+  border:1px solid var(--line2);border-radius:6px;padding:7px 9px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--muni);outline-offset:0;border-color:var(--muni)}
+::placeholder{color:var(--faint)}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;
+  font-size:11px;letter-spacing:.02em;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.pill.num{font-family:ui-monospace,Menlo,monospace;font-size:10.5px}
+.pill.on{background:var(--ink);color:#0b0b0c;border-color:var(--ink);font-weight:600}
+.pill.on.alt{background:var(--muni);color:#fff;border-color:var(--muni)}
+.pill.warn{color:var(--amber);border-color:#4a3a1c}
+.pill.bad{color:var(--muni-lift);border-color:var(--muni-dim);background:#1a0e11}
+.pill.good{color:var(--green);border-color:#223a2b}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:30;background:rgba(11,11,12,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:17px 26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:15px;color:var(--ink)}
+.brand em{font-style:normal;color:var(--muni-lift)}
+.cd{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:11px}
+.cd b{display:inline-block;background:#fff;color:#0b0b0c;font-size:25px;font-weight:700;
+  line-height:1;letter-spacing:-.03em;padding:7px 11px 6px;border-radius:7px}
+.cd.late b{background:var(--muni);color:#fff}
+.spacer{flex:1}
+.tabs{display:flex;gap:6px}
+.tabs .pill{font-size:12.5px;padding:5px 13px}
+.savestate{font-size:10.5px;color:var(--faint);font-family:ui-monospace,Menlo,monospace;min-width:96px;text-align:right}
+.savestate.err{color:var(--muni-lift)}
+
+/* ---------- attention ---------- */
+.attn{padding:11px 22px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#17090c,transparent 70%);
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.attn h2{margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muni-lift);white-space:nowrap}
+.attn button{border:1px solid var(--muni-dim);background:#140c0e;border-radius:99px;padding:4px 12px;
+  font-size:12px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.attn button:hover{border-color:var(--muni)}
+.attn button i{font-style:normal;color:var(--muni-lift);font-family:ui-monospace,Menlo,monospace;font-size:10.5px}
+
+main{padding:22px}
+
+/* ---------- board ---------- */
+.board{display:grid;grid-template-columns:repeat(4,minmax(272px,1fr));gap:16px;align-items:start}
+@media(max-width:1200px){.board{grid-template-columns:repeat(2,minmax(272px,1fr))}}
+@media(max-width:660px){.board{grid-template-columns:1fr}}
+
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 16px 14px}
+.lane.late{border-color:var(--muni-dim)}
+.lane-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:11px}
+.lane-headtext{min-width:0}
+.lane-head h2{margin:0;font-size:16.5px;font-weight:650;letter-spacing:-.01em}
+.lane-sub{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.lane-icon{flex:none;color:#fff}
+/* Height-matched, but capped so the wide ticket doesn't outweigh the rest. */
+.lane-icon svg{height:44px;width:auto;max-width:58px;display:block;fill:currentColor}
+.lane-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.metaline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.plans{display:flex;gap:5px;margin-bottom:12px}
+.plans .pill{flex:1;justify-content:center;padding:5px 4px;font-size:10.5px;cursor:pointer}
+.plans .pill:hover{border-color:var(--muted)}
+
+/* next box */
+.next{background:var(--lift);border:1px solid var(--line2);border-radius:9px;padding:9px 12px 10px;margin-bottom:14px}
+.next.blocked{border-color:var(--muni-dim);background:#150d0f}
+.next.complete{border-color:#223a2b;background:#101610}
+.next .lab{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.next.blocked .lab{color:var(--muni-lift)}
+.next.complete .lab{color:var(--green)}
+.next .ttl{font-size:13.5px;font-weight:600;line-height:1.35}
+
+/* chain list */
+.chain{display:flex;flex-direction:column}
+.row{display:flex;gap:10px;align-items:stretch;padding:5px 0}
+.row .rule{width:2px;border-radius:2px;background:var(--line2);flex:none;align-self:stretch;
+  min-height:15px;cursor:pointer;padding:0}
+.row .rule:hover{background:var(--muted)}
+.row.st-doing .rule{background:var(--amber)}
+.row.st-done  .rule{background:var(--green)}
+.row.st-blocked .rule{background:var(--muni)}
+.row .body{flex:1;min-width:0;padding-top:0}
+.row .t{font-size:12.5px;line-height:1.4;cursor:pointer}
+.row.st-done .t{text-decoration:line-through;text-decoration-thickness:1px;color:var(--muted)}
+.row.st-blocked .t{color:var(--muni-lift)}
+.row .meta{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--faint);margin-top:2px;
+  display:flex;gap:8px;flex-wrap:wrap}
+.row.na .t{text-decoration:line-through;color:var(--faint)}
+.row.na .rule{background:var(--line)}
+.addstep{font-size:11.5px;color:var(--faint);padding:0 0 0 12px}
+.addstep:hover{color:var(--ink)}
+
+/* ---------- strips ---------- */
+.strips{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.strips{grid-template-columns:1fr}}
+.strip{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px}
+.strip h3{margin:0 0 9px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);
+  display:flex;gap:9px;align-items:center}
+.strip h3 b{color:var(--muted);font-weight:400;font-family:ui-monospace,Menlo,monospace;letter-spacing:0}
+.strip .chain{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+@media(max-width:560px){.strip .chain{grid-template-columns:1fr}}
+
+/* ---------- vendors ---------- */
+.vend{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:940px}
+th{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);text-align:left;
+  padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--sunk);position:sticky;top:0}
+td{border-bottom:1px solid var(--line);padding:0;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td input,td select{border:0;border-radius:0;background:transparent;width:100%;padding:9px 12px;font-size:12.5px}
+td input:focus,td select:focus{background:var(--lift);outline:none;box-shadow:inset 0 0 0 1px var(--muni)}
+td.num input{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+tr td:first-child{box-shadow:inset 2px 0 0 var(--line2)}
+tr.s-contacted td:first-child{box-shadow:inset 2px 0 0 var(--faint)}
+tr.s-quoted    td:first-child{box-shadow:inset 2px 0 0 var(--amber)}
+tr.s-confirmed td:first-child,tr.s-ordered td:first-child,tr.s-paid td:first-child{box-shadow:inset 2px 0 0 var(--green)}
+tr.s-out       td:first-child{box-shadow:inset 2px 0 0 var(--muni)}
+.empty{padding:34px 26px;color:var(--muted);font-size:13px;max-width:640px;line-height:1.7}
+.empty b{color:var(--ink)}
+.addbtn{border:1px solid var(--line2);border-radius:99px;padding:7px 16px;font-size:12.5px;margin-top:14px;color:var(--muted)}
+.addbtn:hover{border-color:var(--muted);color:var(--ink)}
+
+/* ---------- editor ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:390px;max-width:93vw;background:var(--panel);
+  border-left:1px solid var(--line2);z-index:40;padding:22px;overflow:auto;
+  box-shadow:-24px 0 60px rgba(0,0,0,.6);display:none}
+.drawer.open{display:block}
+.drawer .lab{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.drawer .lanename{font-size:15px;font-weight:600;margin:2px 0 18px}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%}
+.f textarea{min-height:92px;resize:vertical;line-height:1.55}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:5px}
+.seg button{flex:1;border:1px solid var(--line2);border-radius:99px;padding:6px;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#0b0b0c;border-color:var(--ink);font-weight:600}
+.seg button[aria-pressed="true"][data-st="blocked"]{background:var(--muni);color:#fff;border-color:var(--muni)}
+.drawer-foot{display:flex;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);align-items:center}
+.drawer-foot button{border:1px solid var(--line2);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.drawer-foot button:hover{border-color:var(--muted);color:var(--ink)}
+.drawer-foot .del{color:var(--muni-lift);border-color:var(--muni-dim);margin-left:auto}
+.hint{font-size:11px;color:var(--faint);line-height:1.55;margin-top:7px}
+/* static build only */
+.stamp{margin:26px 2px 0;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--faint)}
+.row .rule,.row .t,.plans .pill{cursor:default}
+.sec{margin-top:30px}
+.sec h3{margin:0 0 11px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.vend td{padding:9px 12px;font-size:12.5px;color:var(--ink)}
+.vend td.num{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.vend td.muted{color:var(--muted)}
+.vend td.wrap{max-width:280px;white-space:normal;line-height:1.45;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><em>55</em> Wine Line 2026</div>
+  <div class="cd" id="countdown"></div>
+  <div class="spacer"></div>
+</header>
+<div class="attn" id="attn" hidden></div>
+<main>
+  <div class="board" id="board"></div>
+  <div class="strips" id="strips"></div>
+  <div class="sec" id="vendors"></div>
+  <div class="stamp" id="stamp"></div>
+</main>
+<script>
+"use strict";
+const DB = {
+ "event": {
+  "date": "2026-09-26"
+ },
+ "generated": "2026-08-14",
+ "lanes": [
+  {
+   "id": "jacket",
+   "name": "Jacket",
+   "subtitle": "Purchasable hero item · back print only",
+   "cards": [
+    {
+     "title": "Art final — back screen print",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Blanks sourced — colour, size curve, qty",
+     "status": "doing",
+     "na": false,
+     "vendor": "AS Colour",
+     "note": "AS Colour 5522, $51.75/unit at 50+, Army or Black, XS–3XL, ships same day from stock. Still open: colour, size curve, total qty. Last year 100 totes went in minutes — size for that."
+    },
+    {
+     "title": "Screen printer confirmed",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Blanks routing — we ship to the printer, or they supply on their own wholesale account",
+     "status": "todo",
+     "na": false,
+     "note": "Printer-supplied is one less leg to manage and usually one less week. Ask every printer whether they hold or can order AS Colour, and what it does to the unit price."
+    },
+    {
+     "title": "Strike-off / sample approved",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Bulk order placed + deposit paid",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "In production",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Received & counted",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "QC + priced + split across three bars",
+     "status": "todo",
+     "na": false
+    }
+   ],
+   "plan": "Chore coat · AS 5522",
+   "leadTimeDays": 15,
+   "bufferDays": 10,
+   "decideBy": "2026-08-29",
+   "plans": [
+    {
+     "label": "Chore coat · AS 5522",
+     "active": true,
+     "primary": true,
+     "note": "Screen-printed back only. Patches run separately.",
+     "lead": 15
+    },
+    {
+     "label": "Windbreaker",
+     "active": false,
+     "primary": false,
+     "note": "Lighter blank, same back print.",
+     "lead": 14
+    },
+    {
+     "label": "T-shirt · LA Apparel",
+     "active": false,
+     "primary": false,
+     "note": "Last resort. Cheapest blank, same back print.",
+     "lead": 10
+    }
+   ]
+  },
+  {
+   "id": "patches",
+   "name": "Patches",
+   "subtitle": "Run separately · apply as you please",
+   "cards": [
+    {
+     "title": "Art final — patch set",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Type decided — woven vs embroidered, iron-on vs sew-on",
+     "status": "todo",
+     "na": false,
+     "note": "Iron-on is friendlier for 'decorate your own'. Woven holds fine detail better than embroidered."
+    },
+    {
+     "title": "Vendor confirmed",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Proof approved",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Order placed",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Received",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Distributed to the bars",
+     "status": "todo",
+     "na": false,
+     "note": "Independent of the jacket delivery now — these no longer have to beat the jackets to the bars."
+    }
+   ],
+   "plan": "Custom set (3–4)",
+   "leadTimeDays": 21,
+   "bufferDays": 7,
+   "decideBy": "2026-09-02",
+   "plans": [
+    {
+     "label": "Custom set (3–4)",
+     "active": true,
+     "primary": true,
+     "note": "Full set, one per bar + a line badge",
+     "lead": 21
+    },
+    {
+     "label": "Single patch",
+     "active": false,
+     "primary": false,
+     "note": "One design only, cheaper and faster",
+     "lead": 18
+    },
+    {
+     "label": "Cut",
+     "active": false,
+     "primary": false,
+     "note": "Drop patches, jacket ships plain",
+     "lead": 0
+    }
+   ]
+  },
+  {
+   "id": "glass",
+   "name": "Glassware",
+   "subtitle": "Raffle prize · via Bar Part Time's supplier",
+   "cards": [
+    {
+     "title": "Art final — 1 color, glass-safe",
+     "status": "todo",
+     "na": false,
+     "note": "Glass printing is usually single-color and hates fine detail / thin strokes."
+    },
+    {
+     "title": "Confirm with Bar Part Time + intro to supplier",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Glass style + qty locked",
+     "status": "todo",
+     "na": false,
+     "note": "Check the minimum order — glass minimums are often high."
+    },
+    {
+     "title": "Sample / proof approved",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Order placed",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Received (fragile — inspect on arrival)",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Staged for raffle + prize bundle assembled",
+     "status": "todo",
+     "na": false,
+     "note": "Prize = glass + jacket + wine + goodies?"
+    }
+   ],
+   "plan": "Screen-printed glass",
+   "leadTimeDays": 21,
+   "bufferDays": 10,
+   "decideBy": "2026-09-05",
+   "plans": [
+    {
+     "label": "Screen-printed glass",
+     "active": true,
+     "primary": true,
+     "note": "BPT's existing supplier, their house glass",
+     "lead": 21
+    },
+    {
+     "label": "Alternate glass vendor",
+     "active": false,
+     "primary": false,
+     "note": "If BPT's supplier can't make the window",
+     "lead": 24
+    },
+    {
+     "label": "Swap the prize",
+     "active": false,
+     "primary": false,
+     "note": "Fall back to a tote or a jacket as the raffle item",
+     "lead": 10
+    }
+   ]
+  },
+  {
+   "id": "tickets",
+   "name": "Raffle tickets",
+   "subtitle": "In-house · vintage Muni pass",
+   "cards": [
+    {
+     "title": "Crawl-validation mechanic decided (3 bars now)",
+     "status": "blocked",
+     "na": false,
+     "note": "Stamp? Punch? Sticker per bar? Three bars instead of two changes the ticket layout — this blocks the design. Decide first."
+    },
+    {
+     "title": "Design — vintage Muni pass",
+     "status": "todo",
+     "na": false,
+     "note": "Riso = spot colors, so design in separations from the start."
+    },
+    {
+     "title": "Paper spec'd + ordered",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Riso studio time booked",
+     "status": "todo",
+     "na": false,
+     "note": "Book this early — studio calendars fill, and this is the one date you can't negotiate later."
+    },
+    {
+     "title": "Printed",
+     "status": "todo",
+     "na": false
+    },
+    {
+     "title": "Trimmed",
+     "status": "todo",
+     "na": false,
+     "note": "Budget real hours here. Hand-trimming a few hundred tickets is a whole evening."
+    },
+    {
+     "title": "Distributed to all three bars",
+     "status": "todo",
+     "na": false,
+     "note": "Plus whatever the bars need to validate — stamps, punches, stickers."
+    }
+   ],
+   "plan": "Risograph",
+   "leadTimeDays": 10,
+   "bufferDays": 5,
+   "decideBy": "2026-09-10",
+   "plans": [
+    {
+     "label": "Risograph",
+     "active": true,
+     "primary": true,
+     "note": "Studio time booked, trimmed by hand",
+     "lead": 10
+    },
+    {
+     "label": "Digital print",
+     "active": false,
+     "primary": false,
+     "note": "If riso time can't be booked in the window",
+     "lead": 6
+    },
+    {
+     "label": "Stamp on cardstock",
+     "active": false,
+     "primary": false,
+     "note": "Emergency: pre-cut stock + rubber stamp",
+     "lead": 3
+    }
+   ]
+  }
+ ],
+ "strips": [
+  {
+   "name": "Event ops / Muni",
+   "cards": [
+    {
+     "title": "Event date locked with Muni",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Muni sign-off / co-promo",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Bus + route logistics",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Bar schedules — Ruby, Horsie's, BPT",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Staffing per bar",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Day-of run of show",
+     "status": "todo",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Comms & launch",
+   "cards": [
+    {
+     "title": "Announcement art",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Muni co-promo approval",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Bar posts scheduled",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "In-bar signage",
+     "status": "todo",
+     "note": ""
+    },
+    {
+     "title": "Price point + how we take money",
+     "status": "todo",
+     "note": "Last year sold out in minutes. Decide the line, the limit, and the POS."
+    },
+    {
+     "title": "Raffle rules copy",
+     "status": "todo",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "vendors": [
+  {
+   "id": "asc",
+   "name": "AS Colour",
+   "role": "Chore coat blanks — style 5522, 8.8oz cotton drill",
+   "lane": "Jacket",
+   "contact": "ascolour.com/mens-chore-jacket-5522",
+   "quote": "$51.75",
+   "minQty": "none",
+   "leadTime": "same-day ship",
+   "status": "confirmed",
+   "note": "$69 at 1–9 / $55.20 at 10–49 / $51.75 at 50+. Army or Black only, XS–3XL. Unlined, spec'd for screen print + embroidery. In-stock orders before 2pm ship same day — the blank is NOT the bottleneck, the decorators are."
+  },
+  {
+   "id": "laa",
+   "name": "Los Angeles Apparel",
+   "role": "T-shirt blanks — Plan C fallback",
+   "lane": "Jacket",
+   "contact": "losangelesapparel.net",
+   "quote": "",
+   "minQty": "",
+   "leadTime": "",
+   "status": "confirmed",
+   "note": "Fallback only. 1801 / 1801GD 6.5oz heavyweight, USA-made. Price, minimum and lead time still unfilled — everything here but the name is a placeholder."
+  }
+ ]
+};
+
+/* Noun Project marks, attribution stripped and each viewBox cropped to its own
+   artwork so they sit at matching optical weight at a shared height. */
+const ICONS = {
+  jacket:{ vb:"3 0 94 100", rule:"nonzero", d:[
+    "m37.5 6.25-21.875 6.25-12.5 18.75v62.5h15.625v-57.812c0-0.86328 0.69922-1.5625 1.5625-1.5625s1.5625 0.69922 1.5625 1.5625v64.062h26.562v-100h-10.938zm1.5625 68.75c0.86328 0 1.5625 0.69922 1.5625 1.5625v2.6172c0 6.5859-4.1953 12.406-10.445 14.488-0.16406 0.054687-0.33203 0.082031-0.49219 0.082031-0.65625 0-1.2656-0.41406-1.4844-1.0703-0.27344-0.82031 0.16797-1.7031 0.98828-1.9766 4.9688-1.6562 8.3047-6.2891 8.3047-11.523v-2.6172c0-0.86328 0.69922-1.5625 1.5625-1.5625z",
+    "m84.375 12.5-21.875-6.25v-6.25h-10.938v100h26.562v-64.062c0-0.86328 0.69922-1.5625 1.5625-1.5625s1.5625 0.69922 1.5625 1.5625v57.812h15.625v-62.5zm-20.312 9.375c2.5898 0 4.6875 2.0977 4.6875 4.6875s-2.0977 4.6875-4.6875 4.6875-4.6875-2.0977-4.6875-4.6875 2.0977-4.6875 4.6875-4.6875zm7.7305 70.805c-0.21875 0.65625-0.82812 1.0703-1.4805 1.0703-0.16406 0-0.32812-0.027344-0.49219-0.082031-6.2461-2.082-10.445-7.9062-10.445-14.488v-2.6172c0-0.86328 0.69922-1.5625 1.5625-1.5625s1.5625 0.69922 1.5625 1.5625v2.6172c0 5.2383 3.3398 9.8672 8.3047 11.523 0.81641 0.27344 1.2617 1.1562 0.98828 1.9766z"]},
+  patch:{ vb:"0 0 24 24", rule:"evenodd", d:[
+    "M20.75,6l-0,12c-0,1.519 -1.231,2.75 -2.75,2.75l-12,-0c-1.519,-0 -2.75,-1.231 -2.75,-2.75l0,-12c0,-1.519 1.231,-2.75 2.75,-2.75l12,0c1.519,0 2.75,1.231 2.75,2.75Zm-1.5,-0c-0,-0.69 -0.56,-1.25 -1.25,-1.25l-12,0c-0.69,0 -1.25,0.56 -1.25,1.25l0,12c0,0.69 0.56,1.25 1.25,1.25l12,-0c0.69,-0 1.25,-0.56 1.25,-1.25l-0,-12Z",
+    "M7.25,2c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l0,-4Z",
+    "M2,16.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M7.25,18c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l0,-4Z",
+    "M18,16.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M11.25,2c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l0,-4Z",
+    "M2,12.75c-0.414,-0 -0.75,-0.336 -0.75,-0.75c0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,-0 0.75,0.336 0.75,0.75c0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M11.25,18c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l-0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l-0,-4Z",
+    "M18,12.75c-0.414,-0 -0.75,-0.336 -0.75,-0.75c0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,-0 0.75,0.336 0.75,0.75c0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M15.25,2c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l-0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l-0,-4Z",
+    "M2,8.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z",
+    "M15.25,18c0,-0.414 0.336,-0.75 0.75,-0.75c0.414,0 0.75,0.336 0.75,0.75l-0,4c0,0.414 -0.336,0.75 -0.75,0.75c-0.414,0 -0.75,-0.336 -0.75,-0.75l-0,-4Z",
+    "M18,8.75c-0.414,0 -0.75,-0.336 -0.75,-0.75c-0,-0.414 0.336,-0.75 0.75,-0.75l4,0c0.414,0 0.75,0.336 0.75,0.75c-0,0.414 -0.336,0.75 -0.75,0.75l-4,0Z"]},
+  wine:{ vb:"19 2 62 96", rule:"nonzero", d:[
+    "M73.25,55.39a30.74,30.74,0,0,0,7.22-24.52L76.84,5.43a4,4,0,0,0-4-3.43h-44A4,4,0,0,0,25,5.16L19.91,28.77A30.7,30.7,0,0,0,45,65.54a3.73,3.73,0,0,0-.09.46V90h-12a4,4,0,0,0,0,8h32a4,4,0,0,0,0-8h-12V66s0-.1,0-.15A30.74,30.74,0,0,0,73.25,55.39ZM69.41,10l2.87,20.1a4,4,0,0,0-1.19.32l-4.54,2.27A11.9,11.9,0,0,1,52,29.5a19.89,19.89,0,0,0-22.78-6L32.11,10ZM50,58A22.77,22.77,0,0,1,27.32,33.25l3.89-1.94A11.9,11.9,0,0,1,45.76,34.5a19.92,19.92,0,0,0,15.55,7.42,19.67,19.67,0,0,0,8.81-2.07l2.38-1.19A22.72,22.72,0,0,1,50,58Z"]},
+  ticket:{ vb:"10 28 80 44", rule:"nonzero", max:52, d:[
+    "M10,28l0,11c6.0751,0 11,4.925 11,11c0,6.0752 -4.9249,11 -11,11l0,11l53,0l0,-44l-53,0zm57,0l0,44l23,0l0,-11c-6.0751,0 -11,-4.9248 -11,-11c0,-6.075 4.9249,-11 11,-11l0,-11l-23,0z"]},
+};
+const LANE_ICON = {jacket:"jacket", patches:"patch", glass:"wine", tickets:"ticket"};
+
+function iconSvg(laneId){
+  const ic = ICONS[LANE_ICON[laneId]];
+  if(!ic) return "";
+  return '<div class="lane-icon"><svg viewBox="' + ic.vb + '" fill-rule="' + ic.rule +
+    (ic.max ? '" style="max-width:' + ic.max + 'px' : "") +
+    '" xmlns="http://www.w3.org/2000/svg">' +
+    ic.d.map(p => '<path d="' + p + '"/>').join("") + '</svg></div>';
+}
+
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+function parseISO(s){
+  const m = s ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim()) : null;
+  return m ? new Date(+m[1], +m[2]-1, +m[3]) : null;
+}
+const daysBetween = (a,b) => Math.round((b - a) / 86400000);
+function addDays(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function fmt(d){ return d ? d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) : "\u2014"; }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
+function rowOpacity(card, rank){
+  if(card.status === "blocked") return 1;
+  if(card.status === "done") return .3;
+  return Math.max(.34, 1 - rank * .135);
+}
+
+function laneStats(lane){
+  const ev = parseISO(DB.event.date);
+  const live = lane.cards.filter(c => !c.na);
+  const done = live.filter(c => c.status === "done").length;
+  const dropDead = (ev && lane.leadTimeDays != null)
+    ? addDays(ev, -((lane.leadTimeDays|0) + (lane.bufferDays|0))) : null;
+  const slack = dropDead ? daysBetween(today(), dropDead) : null;
+  const complete = live.length > 0 && done === live.length;
+  const next = live.find(c => c.status !== "done") || null;
+  let health = "ok";
+  if(complete) health = "done";
+  else if(slack !== null && slack < 0) health = "late";
+  else if(slack !== null && slack <= 7) health = "tight";
+  return {live, done, dropDead, slack, complete, next, health};
+}
+
+function chainHTML(cards){
+  let rank = 0, out = "";
+  cards.forEach(c => {
+    const op = c.na ? .22 : rowOpacity(c, rank);
+    if(!c.na && c.status !== "done") rank++;
+    const meta = [];
+    if(c.owner) meta.push(esc(c.owner));
+    if(c.vendor) meta.push(esc(c.vendor));
+    if(c.due){ const d = parseISO(c.due); if(d) meta.push(fmt(d)); }
+    out += '<div class="row st-' + c.status + (c.na ? " na" : "") + '" style="opacity:' + op + '"' +
+      (c.note ? ' title="' + esc(c.note) + '"' : "") + '>' +
+      '<span class="rule"></span><div class="body"><div class="t">' + esc(c.title) + '</div>' +
+      (meta.length ? '<div class="meta">' + meta.join(" \u00b7 ") + '</div>' : "") + '</div></div>';
+  });
+  return out;
+}
+
+function render(){
+  const ev = parseISO(DB.event.date);
+  const left = ev ? daysBetween(today(), ev) : null;
+  const cd = document.getElementById("countdown");
+  cd.className = "cd" + (left !== null && left < 0 ? " late" : "");
+  cd.innerHTML = "<b>" + left + "</b><span>days out \u00b7 " +
+    ev.toLocaleDateString(undefined,{weekday:"short",month:"long",day:"numeric"}) + "</span>";
+
+  const items = [];
+  DB.lanes.forEach(lane => {
+    const st = laneStats(lane);
+    st.live.forEach(c => { if(c.status === "blocked") items.push(lane.name + " \u2014 " + c.title); });
+    const dd = parseISO(lane.decideBy);
+    if(dd && !st.complete && daysBetween(today(), dd) <= 7) items.push(lane.name + " plan call");
+    if(st.health === "late" && !st.complete) items.push(lane.name + " past order-by");
+  });
+  const attn = document.getElementById("attn");
+  attn.hidden = !items.length;
+  attn.innerHTML = items.length
+    ? "<h2>Needs a decision</h2>" + items.map(t => "<button>" + esc(t) + "</button>").join("") : "";
+
+  document.getElementById("board").innerHTML = DB.lanes.map(lane => {
+    const st = laneStats(lane);
+    const slackCls = st.slack === null ? "" : st.slack < 0 ? " bad" : st.slack <= 7 ? " warn" : "";
+    const dd = parseISO(lane.decideBy);
+    const decideIn = dd ? daysBetween(today(), dd) : null;
+
+    let nb = "";
+    if(st.complete) nb = '<div class="next complete"><div class="lab">Complete</div>' +
+      '<div class="ttl">Nothing left in this lane.</div></div>';
+    else if(st.next) nb = '<div class="next' + (st.next.status === "blocked" ? " blocked" : "") + '">' +
+      '<div class="lab">' + (st.next.status === "blocked" ? "Blocked" : "Next") + '</div>' +
+      '<div class="ttl">' + esc(st.next.title) + '</div></div>';
+
+    const plans = (lane.plans || []).map(p =>
+      '<span class="pill' + (p.active ? (p.primary ? " on" : " on alt") : "") + '"' +
+      ' title="' + esc(p.note) + (p.lead != null ? " \u2014 \u2248" + p.lead + " day lead time" : "") + '">' +
+      esc(p.label) + '</span>').join("");
+
+    return '<section class="lane' + (st.health === "late" ? " late" : "") + '">' +
+      '<div class="lane-head"><div class="lane-headtext"><h2>' + esc(lane.name) + '</h2>' +
+        '<div class="lane-sub">' + esc(lane.subtitle) + '</div></div>' + iconSvg(lane.id) + '</div>' +
+      '<div class="metaline">' +
+        (st.dropDead ? '<span class="pill num' + slackCls + '">order by ' + fmt(st.dropDead) +
+          " \u00b7 " + st.slack + 'd</span>' : "") +
+        (dd ? '<span class="pill num' + (decideIn < 0 ? " bad" : decideIn <= 7 ? " warn" : "") +
+          '">decide ' + fmt(dd) + '</span>' : "") +
+      '</div>' +
+      (plans ? '<div class="plans">' + plans + '</div>' : "") + nb +
+      '<div class="chain">' + chainHTML(lane.cards) + '</div>' +
+      '<div class="lane-foot"><span></span><span class="pill num' + (st.complete ? " good" : "") + '">' +
+        st.done + "/" + st.live.length + '</span></div></section>';
+  }).join("");
+
+  document.getElementById("strips").innerHTML = (DB.strips || []).map(s => {
+    const done = s.cards.filter(c => c.status === "done").length;
+    return '<div class="strip"><h3>' + esc(s.name) + ' <b>' + done + "/" + s.cards.length + '</b></h3>' +
+      '<div class="chain">' + chainHTML(s.cards) + '</div></div>';
+  }).join("");
+
+  const V = DB.vendors || [];
+  if(V.length){
+    const cols = [["name","Vendor",""],["role","Does what","muted"],["lane","Lane","muted"],
+      ["contact","Contact","muted"],["quote","Unit price","num"],["minQty","Min qty","num"],
+      ["leadTime","Lead time","num"],["status","Status","muted"],["note","Notes","wrap"]];
+    document.getElementById("vendors").innerHTML =
+      "<h3>Vendors</h3><div class=\"vend\"><table><thead><tr>" +
+      cols.map(c => "<th>" + c[1] + "</th>").join("") + "</tr></thead><tbody>" +
+      V.map(v => '<tr class="s-' + esc(v.status) + '">' +
+        cols.map(([k,, cls]) => '<td class="' + cls + '">' + (esc(v[k]) || "\u2014") + "</td>").join("") +
+        "</tr>").join("") + "</tbody></table></div>";
+  }
+
+  const g = parseISO(DB.generated);
+  document.getElementById("stamp").textContent =
+    "Snapshot \u00b7 " + (g ? g.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}) : DB.generated) +
+    " \u00b7 read-only \u00b7 the countdown stays live";
+}
+render();
+</script>
+</body>
+</html>
